@@ -4,6 +4,7 @@ import re
 import base64
 import requests
 from datetime import datetime, date
+from psycopg2 import errors as pg_errors
 from odoo import http, fields
 from odoo.http import request
 
@@ -753,6 +754,38 @@ class ZanzibarPortalDraft(G2PSocialRegistryModel):
             return "must start with 6 or 7 after +255."
         return None
 
+    def _get_zan_id_duplicate_error(self, zan_id):
+        """Applied at submit time, matching the effective lookup rules
+        (g2p_portal_update_restriction): one record per Zan ID for its whole life.
+        A rejected record must be updated, not registered again.
+        Returns an error message, or None if the Zan ID may be registered.
+        """
+        if not zan_id:
+            return None
+        Draft = request.env["draft.record"].sudo()
+        # Prefer an active (non-rejected) record; fall back to a rejected one.
+        existing = Draft.search(
+            [("zan_id", "=", zan_id), ("state", "!=", "rejected")], order="id desc", limit=1
+        ) or Draft.search([("zan_id", "=", zan_id)], order="id desc", limit=1)
+        if existing:
+            if existing.state == "rejected":
+                return (
+                    "This Zan ID already has a rejected record (ID %s). "
+                    "Please update that record instead of registering again." % existing.id
+                )
+            if existing.state == "published":
+                return "Beneficiary with this Zan ID already exists in the system."
+            return "Beneficiary with this Zan ID already exists in Not Verified records."
+
+        id_type = request.env["g2p.id.type"].sudo().search([("name", "=", "Zanzibar ID")], limit=1)
+        if id_type:
+            reg_id = request.env["g2p.reg.id"].sudo().search(
+                [("id_type", "=", id_type.id), ("value", "=", zan_id)], limit=1
+            )
+            if reg_id and reg_id.partner_id:
+                return "Beneficiary with this Zan ID already exists in the system."
+        return None
+
     def _validate_id_type(self, id_type_name, value):
         """Validate an ID value against the regex pattern defined in the ID Type configuration.
         Returns error message or None if valid.
@@ -774,6 +807,11 @@ class ZanzibarPortalDraft(G2PSocialRegistryModel):
     )
     def individual_create_submit(self, **kw):
         try:
+            # Normalize the Zan ID once so the duplicate check, the stored value
+            # and the unique index all compare the same string.
+            if kw.get("benf_zan_id"):
+                kw["benf_zan_id"] = kw["benf_zan_id"].strip()
+
             # Validate phone numbers before processing
             phone_error = self._validate_tz_phone(kw.get("mobile"), strict_length=True, required=True)
             if phone_error:
@@ -809,6 +847,15 @@ class ZanzibarPortalDraft(G2PSocialRegistryModel):
                 return request.render(
                     "g2p_registration_portal_base.error_template",
                     {"error_message": "Beneficiary Zan ID and Nominee Zan ID cannot be the same."},
+                )
+
+            # Re-check duplicates at save time: the lookup only runs once, before the
+            # form is filled, so repeated submits would otherwise create duplicates.
+            duplicate_error = self._get_zan_id_duplicate_error(benf_zan_id)
+            if duplicate_error:
+                return request.render(
+                    "g2p_registration_portal_base.error_template",
+                    {"error_message": duplicate_error},
                 )
 
             user = request.env.user
@@ -931,7 +978,17 @@ class ZanzibarPortalDraft(G2PSocialRegistryModel):
                 'name': name.strip(),
                 'partner_data': json.dumps(data),
             }
-            request.env['draft.record'].sudo().create(vals)
+            try:
+                # Savepoint so a unique-index violation from a concurrent submit
+                # does not abort the whole request transaction.
+                with request.env.cr.savepoint():
+                    request.env['draft.record'].sudo().create(vals)
+            except pg_errors.UniqueViolation:
+                _logger.warning("Duplicate draft submit blocked for Zan ID %s", benf_zan_id)
+                return request.render(
+                    "g2p_registration_portal_base.error_template",
+                    {"error_message": "Beneficiary with this Zan ID already exists in Not Verified records."},
+                )
             return request.redirect("/portal/registration/individual")
         except Exception as e:
             _logger.exception("Error while submitting individual registration: %s", str(e))
@@ -982,6 +1039,29 @@ class ZanzibarPortalDraft(G2PSocialRegistryModel):
     )
     def update_individual_submit(self, **kw):
         try:
+            # The Zan ID cannot be changed on update: the field is read-only in the
+            # form, and here we enforce it server-side by always using the stored value.
+            existing_draft = False
+            if kw.get("group_id"):
+                existing_draft = request.env["draft.record"].sudo().browse(int(kw["group_id"])).exists()
+            if existing_draft and existing_draft.zan_id:
+                if (kw.get("benf_zan_id") or "").strip() != existing_draft.zan_id:
+                    _logger.warning(
+                        "Ignored Zan ID change on draft %s (%r -> %r)",
+                        existing_draft.id, existing_draft.zan_id, kw.get("benf_zan_id"),
+                    )
+                kw["benf_zan_id"] = existing_draft.zan_id
+            elif existing_draft and kw.get("benf_zan_id"):
+                # Legacy record without a stored Zan ID: allow setting it once,
+                # but only if it is not used by another record / registrant.
+                kw["benf_zan_id"] = kw["benf_zan_id"].strip()
+                duplicate_error = self._get_zan_id_duplicate_error(kw["benf_zan_id"])
+                if duplicate_error:
+                    return request.render(
+                        "g2p_registration_portal_base.error_template",
+                        {"error_message": duplicate_error},
+                    )
+
             # Validate phone numbers before processing
             phone_error = self._validate_tz_phone(kw.get("mobile"), strict_length=True, required=True)
             if phone_error:

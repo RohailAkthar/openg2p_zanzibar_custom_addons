@@ -94,4 +94,43 @@
 
     </template>
 
+    <!-- Prevent double/triple submit of the individual registration form.
+         The Submit button calls validateForm(), which posts via form.submit()
+         (no submit event), so guard the form's submit() itself. -->
+    <template id="individual_registrant_form_single_submit"
+              inherit_id="g2p_registration_portal_base.individual_registrant_form_template">
+        <xpath expr="//form[@id='creategroupForm']" position="after">
+            <script type="text/javascript">
+                (function () {
+                    var form = document.getElementById('creategroupForm');
+                    if (!form || form.dataset.singleSubmit) { return; }
+                    form.dataset.singleSubmit = '1';
+                    var submitting = false;
+                    form.submit = function () {
+                        if (submitting) { return; }
+                        submitting = true;
+                        var btn = document.getElementById('beneficiary_submit');
+                        if (btn) {
+                            btn.disabled = true;
+                            btn.textContent = 'Submitting...';
+                        }
+                        HTMLFormElement.prototype.submit.call(form);
+                    };
+                    // Back button from the error page may restore this page from
+                    // the browser cache with the button still disabled: re-enable it.
+                    window.addEventListener('pageshow', function (e) {
+                        if (e.persisted) {
+                            submitting = false;
+                            var btn = document.getElementById('beneficiary_submit');
+                            if (btn) {
+                                btn.disabled = false;
+                                btn.textContent = 'Submit';
+                            }
+                        }
+                    });
+                })();
+            </script>
+        </xpath>
+    </template>
+
 </odoo>

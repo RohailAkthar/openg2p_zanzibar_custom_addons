@@ -1,5 +1,9 @@
 import json
+import logging
+
 from odoo import api, fields, models
+
+_logger = logging.getLogger(__name__)
 
 class G2PDraftRecord(models.Model):
     _inherit = "draft.record"
@@ -333,6 +337,32 @@ class G2PDraftRecord(models.Model):
         """Sync UI changes back to partner_data JSON blob."""
         for record in self:
             record._update_partner_data_from_fields()
+
+    def init(self):
+        """One active (non-rejected) draft per Zan ID, enforced by the database so
+        concurrent/double portal submits cannot create duplicates.
+        Skipped with a warning while duplicates still exist; clean them up and
+        upgrade the module again to create it.
+        """
+        super().init()
+        cr = self.env.cr
+        cr.execute("""
+            SELECT 1 FROM draft_record
+            WHERE zan_id IS NOT NULL AND zan_id <> '' AND state <> 'rejected'
+            GROUP BY zan_id HAVING count(*) > 1 LIMIT 1
+        """)
+        if cr.fetchone():
+            _logger.warning(
+                "draft_record has duplicate active Zan IDs; unique index "
+                "draft_record_zan_id_active_uniq NOT created. Reject the duplicates "
+                "and upgrade g2p_zanzibar_draft_publish again."
+            )
+            return
+        cr.execute("""
+            CREATE UNIQUE INDEX IF NOT EXISTS draft_record_zan_id_active_uniq
+            ON draft_record (zan_id)
+            WHERE zan_id IS NOT NULL AND zan_id <> '' AND state <> 'rejected'
+        """)
 
     @api.model_create_multi
     def create(self, vals_list):

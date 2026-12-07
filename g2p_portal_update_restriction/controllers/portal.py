@@ -120,6 +120,28 @@ class G2PPortalUpdateRestriction(G2PregistrationPortalBase):
         if draft_id:
             draft = request.env["draft.record"].sudo().browse(int(draft_id)).exists()
 
+        # A rejected record goes back to Not Verified after update, but only if no
+        # other active record exists for the same Zan ID (e.g. legacy duplicates).
+        # Otherwise it would be approved a second time.
+        if draft and draft.state == 'rejected' and draft.zan_id:
+            other_active = request.env["draft.record"].sudo().search([
+                ('zan_id', '=', draft.zan_id),
+                ('state', '!=', 'rejected'),
+                ('id', '!=', draft.id),
+            ], limit=1)
+            if other_active:
+                _logger.warning(
+                    "Blocked resubmit of rejected draft %s: active draft %s exists for Zan ID %s",
+                    draft.id, other_active.id, draft.zan_id,
+                )
+                return request.render(
+                    "g2p_registration_portal_base.error_template",
+                    {"error_message": _(
+                        "A newer record for this Zan ID already exists (ID %s). "
+                        "This rejected record cannot be resubmitted.", other_active.id
+                    )},
+                )
+
         res = super().update_individual_submit(**kw)
 
         # If it's a rejected draft, move it back to 'draft' state after update
