@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem
+        id="menu_pdf_layout_config"
+        name="PDF Report Layouts"
+        parent="spreadsheet_dashboard.spreadsheet_dashboard_menu_configuration"
+        groups="group_pdf_report_manager"
+        action="action_pdf_report_layout"
+        sequence="30"
+    />
+    <menuitem
+        id="menu_pdf_print"
+        name="Print PDF Reports"
+        parent="bi_sql_editor.menu_bi_sql_editor"
+        groups="group_pdf_report_user"
+        action="action_pdf_report_layout_print"
+        sequence="900"
+    />
+    <menuitem
+        id="menu_pdf_snapshots"
+        name="Monthly Snapshots"
+        parent="bi_sql_editor.menu_bi_sql_editor"
+        groups="group_pdf_report_user"
+        action="action_pdf_report_snapshot"
+        sequence="905"
+    />
+    <menuitem
+        id="menu_pdf_my_exports"
+        name="My PDF Exports"
+        parent="bi_sql_editor.menu_bi_sql_editor"
+        groups="group_pdf_report_user"
+        action="action_pdf_report_job"
+        sequence="910"
+    />
+</odoo>

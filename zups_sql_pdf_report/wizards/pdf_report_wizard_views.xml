@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pdf_report_wizard_form" model="ir.ui.view">
+        <field name="name">zups.pdf.report.wizard.form</field>
+        <field name="model">zups.pdf.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Print PDF Report">
+                <group>
+                    <field name="layout_id" options="{'no_create': True, 'no_open': True}"/>
+                    <field name="model_name" invisible="1"/>
+                    <field name="sync_max_rows" invisible="1"/>
+                    <field name="domain" widget="domain" options="{'model': 'model_name'}" invisible="not model_name"/>
+                    <field name="record_count"/>
+                    <field name="page_estimate"/>
+                </group>
+                <footer>
+                    <button name="action_print" type="object" string="Print PDF" class="btn-primary"
+                            invisible="record_count > sync_max_rows or record_count == 0"/>
+                    <button name="action_generate_background" type="object" string="Generate in background"
+                            invisible="record_count == 0"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_pdf_report_wizard" model="ir.actions.act_window">
+        <field name="name">Print PDF</field>
+        <field name="res_model">zups.pdf.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

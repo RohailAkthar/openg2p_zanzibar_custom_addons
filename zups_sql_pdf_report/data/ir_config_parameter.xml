@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="param_sync_max_rows" model="ir.config_parameter">
+        <field name="key">zups_sql_pdf_report.sync_max_rows</field>
+        <field name="value">3000</field>
+    </record>
+    <record id="param_chunk_rows" model="ir.config_parameter">
+        <field name="key">zups_sql_pdf_report.chunk_rows</field>
+        <field name="value">2000</field>
+    </record>
+    <record id="param_retention_days" model="ir.config_parameter">
+        <field name="key">zups_sql_pdf_report.retention_days</field>
+        <field name="value">7</field>
+    </record>
+</odoo>

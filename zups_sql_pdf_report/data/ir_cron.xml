@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ir_cron_cleanup_pdf_jobs" model="ir.cron">
+        <field name="name">ZUPS PDF reports: cleanup old exports</field>
+        <field name="model_id" ref="model_zups_pdf_report_job"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_cleanup()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="numbercall">-1</field>
+        <field name="active" eval="True"/>
+    </record>
+
+    <!-- Runs daily at 00:30 Zanzibar time (21:30 UTC); creates the monthly
+         snapshot once the layout's snapshot day (default 14th) is reached. -->
+    <record id="ir_cron_monthly_snapshot" model="ir.cron">
+        <field name="name">ZUPS PDF reports: monthly snapshot</field>
+        <field name="model_id" ref="model_zups_pdf_report_job"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_monthly_snapshot()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="numbercall">-1</field>
+        <field name="nextcall" eval="DateTime.now().strftime('%Y-%m-%d 21:30:00')"/>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

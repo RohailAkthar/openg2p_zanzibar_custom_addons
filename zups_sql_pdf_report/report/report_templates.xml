@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_layout_pdf">
+        <t t-call="web.html_container">
+            <t t-foreach="groups" t-as="grp">
+                <div class="header zups-report"><div class="zups-hdr-spacer"/></div>
+                <div class="article zups-report">
+                    <div class="zups-heading">
+                        <img t-if="layout['logo_uri']" t-att-src="layout['logo_uri']" class="zups-logo"/>
+                        <div class="zups-title1" t-att-style="'color:%s' % layout['title_color']" t-esc="layout['title1']"/>
+                        <div class="zups-title2" t-att-style="'color:%s' % layout['title_color']" t-esc="layout['title2']"/>
+                        <div class="zups-subtitle" t-att-style="'color:%s' % layout['subtitle_color']" t-esc="layout['subtitle']"/>
+                        <div t-if="snapshot_label" class="zups-snapshot" t-att-style="'color:%s' % layout['title_color']" t-esc="snapshot_label"/>
+                    </div>
+                    <div class="zups-groupblock" t-att-style="'color:%s' % layout['title_color']">
+                        <div t-foreach="grp['headers']" t-as="h"><span class="zups-glabel"><t t-esc="h[0]"/>:</span> <span t-esc="h[1]"/></div>
+                    </div>
+                    <table class="zups-table">
+                        <thead>
+                            <tr>
+                                <th t-foreach="columns" t-as="col" t-att-style="col['style']" t-esc="col['label']"/>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="grp['rows']" t-as="row">
+                                <td t-foreach="row" t-as="cell" t-att-style="'text-align:%s' % columns[cell_index]['align']" t-esc="cell"/>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div t-if="layout['show_group_total']" class="zups-total" t-att-style="'color:%s' % layout['title_color']">
+                        <t t-esc="layout['group_total_label']"/>: <t t-esc="grp['total']"/>
+                    </div>
+                </div>
+                <div class="footer zups-report">
+                    <table class="zups-foot">
+                        <tr>
+                            <td>Printed by: <t t-esc="printed_by"/></td>
+                            <td style="text-align:center"><t t-esc="printed_on"/> - <t t-esc="grp['headers'] and grp['headers'][-1][1] or ''"/></td>
+                            <td style="text-align:right">Page <span class="page"/> of <span class="topage"/></td>
+                        </tr>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

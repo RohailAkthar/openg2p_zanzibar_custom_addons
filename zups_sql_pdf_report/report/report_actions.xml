@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_layout_pdf" model="ir.actions.report">
+        <field name="name">SQL PDF Report</field>
+        <field name="model">zups.pdf.report.job</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">zups_sql_pdf_report.report_layout_pdf</field>
+        <field name="report_file">zups_sql_pdf_report.report_layout_pdf</field>
+        <field name="paperformat_id" ref="paperformat_zups_a4"/>
+    </record>
+</odoo>

@@ -1,0 +1,14 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_layout_user,layout user,model_zups_pdf_report_layout,group_pdf_report_user,1,0,0,0
+access_layout_manager,layout manager,model_zups_pdf_report_layout,group_pdf_report_manager,1,1,1,1
+access_layout_group_user,layout group user,model_zups_pdf_report_layout_group,group_pdf_report_user,1,0,0,0
+access_layout_group_manager,layout group manager,model_zups_pdf_report_layout_group,group_pdf_report_manager,1,1,1,1
+access_layout_column_user,layout column user,model_zups_pdf_report_layout_column,group_pdf_report_user,1,0,0,0
+access_layout_column_manager,layout column manager,model_zups_pdf_report_layout_column,group_pdf_report_manager,1,1,1,1
+access_layout_sort_user,layout sort user,model_zups_pdf_report_layout_sort,group_pdf_report_user,1,0,0,0
+access_layout_sort_manager,layout sort manager,model_zups_pdf_report_layout_sort,group_pdf_report_manager,1,1,1,1
+access_job_user,job user,model_zups_pdf_report_job,group_pdf_report_user,1,1,1,1
+access_job_manager,job manager,model_zups_pdf_report_job,group_pdf_report_manager,1,1,1,1
+access_wizard_user,wizard user,model_zups_pdf_report_wizard,group_pdf_report_user,1,1,1,1
+access_bi_sql_view_pdf_manager,bi view read,bi_sql_editor.model_bi_sql_view,group_pdf_report_manager,1,0,0,0
+access_bi_sql_view_field_pdf_manager,bi field read,bi_sql_editor.model_bi_sql_view_field,group_pdf_report_manager,1,0,0,0

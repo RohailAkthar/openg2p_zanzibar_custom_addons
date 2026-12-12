@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Hide Odoo's standard spreadsheet dashboards (e.g. the Invoicing dashboard
+    installed by spreadsheet_dashboard_account), which are not relevant to the
+    social registry. The Dashboards app then opens on the PDF reports instead.
+    Note: upgrading spreadsheet_dashboard on its own restores these menus;
+    upgrading this module hides them again.
+-->
+<odoo>
+    <record id="spreadsheet_dashboard.spreadsheet_dashboard_menu_dashboard" model="ir.ui.menu">
+        <field name="active" eval="False"/>
+    </record>
+
+    <record id="spreadsheet_dashboard.spreadsheet_dashboard_menu_configuration_dashboards" model="ir.ui.menu">
+        <field name="active" eval="False"/>
+    </record>
+
+    <!-- Invoicing (accounting) app: installed as an OpenG2P dependency, not used
+         by ZUPS. Only visible in debug mode (Technical Features). -->
+    <record id="account.menu_finance" model="ir.ui.menu">
+        <field name="groups_id" eval="[Command.set([ref('base.group_no_one')])]"/>
+    </record>
+
+    <record id="spreadsheet_dashboard.spreadsheet_dashboard_menu_root" model="ir.ui.menu">
+        <field name="name">Reporting</field>
+        <field name="action" ref="zups_sql_pdf_report.action_pdf_report_layout_print"/>
+    </record>
+</odoo>

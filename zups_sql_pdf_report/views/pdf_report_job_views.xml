@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pdf_report_job_tree" model="ir.ui.view">
+        <field name="name">zups.pdf.report.job.tree</field>
+        <field name="model">zups.pdf.report.job</field>
+        <field name="arch" type="xml">
+            <tree create="0" decoration-danger="state == 'failed'" decoration-success="state == 'done'" decoration-info="state == 'running'">
+                <field name="create_date"/>
+                <field name="name"/>
+                <field name="snapshot_date" optional="show"/>
+                <field name="user_id" optional="show"/>
+                <field name="row_count"/>
+                <field name="page_estimate"/>
+                <field name="chunks_done"/>
+                <field name="chunk_count"/>
+                <field name="state" widget="badge" decoration-danger="state == 'failed'" decoration-success="state == 'done'" decoration-info="state == 'running'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_pdf_report_job_form" model="ir.ui.view">
+        <field name="name">zups.pdf.report.job.form</field>
+        <field name="model">zups.pdf.report.job</field>
+        <field name="arch" type="xml">
+            <form create="0">
+                <header>
+                    <button name="action_download" type="object" string="Download" class="btn-primary"
+                            invisible="state != 'done'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="queued,running,done"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="layout_id"/>
+                            <field name="user_id"/>
+                            <field name="mode"/>
+                            <field name="is_snapshot" invisible="not is_snapshot"/>
+                            <field name="snapshot_date" invisible="not is_snapshot"/>
+                            <field name="date_done"/>
+                        </group>
+                        <group>
+                            <field name="row_count"/>
+                            <field name="group_count"/>
+                            <field name="page_estimate"/>
+                            <field name="chunk_count"/>
+                            <field name="chunks_done"/>
+                            <field name="attachment_id"/>
+                        </group>
+                    </group>
+                    <group string="Filter">
+                        <field name="domain" nolabel="1" colspan="2"/>
+                    </group>
+                    <group string="Error" invisible="state != 'failed'">
+                        <field name="error" nolabel="1" colspan="2"/>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_pdf_report_job" model="ir.actions.act_window">
+        <field name="name">My PDF Exports</field>
+        <field name="res_model">zups.pdf.report.job</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('user_id', '=', uid), ('is_snapshot', '=', False)]</field>
+    </record>
+
+    <record id="action_pdf_report_snapshot" model="ir.actions.act_window">
+        <field name="name">Monthly Snapshots</field>
+        <field name="res_model">zups.pdf.report.job</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('is_snapshot', '=', True)]</field>
+        <field name="context">{'create': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No monthly snapshot yet</p>
+            <p>Enable "Monthly snapshot" on a PDF report layout. The report is then generated
+               automatically every month on the chosen day and kept permanently.</p>
+        </field>
+    </record>
+</odoo>
