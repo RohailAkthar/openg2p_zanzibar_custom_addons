@@ -25,7 +25,7 @@ class G2PDraftRecord(models.Model):
         tracking=True
     )
 
-    zan_id = fields.Char(string="Zan ID", compute="_compute_mapped_fields", inverse=_INV, store=True, tracking=True)
+    zan_id = fields.Char(string="Zanzibar ID", compute="_compute_mapped_fields", inverse=_INV, store=True, tracking=True)
     given_name = fields.Char(string="Given Name", compute="_compute_mapped_fields", inverse=_INV, store=True, tracking=True)
     middle_name = fields.Char(string="Middle Name", compute="_compute_mapped_fields", inverse=_INV, store=True, tracking=True)
     family_name = fields.Char(string="Family Name", compute="_compute_mapped_fields", inverse=_INV, store=True, tracking=True)

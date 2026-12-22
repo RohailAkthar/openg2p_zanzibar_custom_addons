@@ -23,6 +23,9 @@
             <xpath expr="//field[@name='region']" position="attributes">
                 <attribute name="column_invisible">1</attribute>
             </xpath>
+            <xpath expr="//field[@name='phone']" position="attributes">
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
 
             <!-- Add and position new fields -->
             <xpath expr="//field[@name='given_name']" position="before">
@@ -31,7 +34,9 @@
             </xpath>
 
             <xpath expr="//field[@name='gender']" position="after">
-                <field name="birthdate_date" readonly="id != False" />
+                <field name="region_id" string="Region" readonly="id != False" />
+                <field name="district_id" string="District" readonly="id != False" />
+                <field name="shehia_display" string="Shehia" readonly="id != False" />
                 <field name="registration_date" readonly="id != False" />
             </xpath>
 
@@ -395,17 +400,23 @@
         <field name="model">draft.record</field>
         <field name="arch" type="xml">
             <search string="Search Not Verified">
-                <field name="zan_id" string="Zan ID" />
+                <field name="zan_id" string="Zanzibar ID" />
                 <field name="name" string="Name" />
                 <field name="phone" string="Phone" />
                 <field name="gender" string="Gender" readonly="1" />
                 <field name="birthdate_date" string="Date of Birth" />
                 <field name="registration_date" string="Registration Date" />
+                <field name="region_id" string="Region" />
+                <field name="district_id" string="District" />
+                <field name="shehia_display" string="Shehia" />
                 <filter name="filter_draft" string="Not Verified" domain="[('state', '=', 'draft')]" />
                 <filter name="filter_approved" string="Approved" domain="[('state', '=', 'published')]" />
                 <group expand="0" string="Group By">
                     <filter name="group_state" string="State" context="{'group_by': 'state'}" />
                     <filter name="group_gender" string="Gender" context="{'group_by': 'gender'}" />
+                    <filter name="group_region" string="Region" context="{'group_by': 'region_id'}" />
+                    <filter name="group_district" string="District" context="{'group_by': 'district_id'}" />
+                    <filter name="group_shehia" string="Shehia" context="{'group_by': 'shehia_display'}" />
                 </group>
             </search>
         </field>
@@ -417,7 +428,7 @@
         <field name="model">draft.record</field>
         <field name="arch" type="xml">
             <search string="Search Rejected">
-                <field name="zan_id" string="Zan ID" />
+                <field name="zan_id" string="Zanzibar ID" />
                 <field name="name" string="Name" />
                 <field name="birthdate_date" string="Date of Birth" />
                 <field name="rejection_reason" string="Remark" />
